@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+		"-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+		"https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<!-- LineLength is suppressed for upstream files that legitimately rely on
+     spring-javaformat's deep tab indentation: once tabs are expanded, several
+     comment and chained-call lines exceed 130 columns. New code must fit the
+     limit. -->
+<suppressions>
+	<suppress checks="LineLength" files="[\\/]OwnerController\.java"/>
+	<suppress checks="LineLength" files="[\\/]PetClinicRuntimeHints\.java"/>
+	<suppress checks="LineLength" files="[\\/]PetControllerTests\.java"/>
+	<suppress checks="LineLength" files="[\\/]OwnerControllerTests\.java"/>
+	<suppress checks="LineLength" files="[\\/]CrashControllerIntegrationTests\.java"/>
+</suppressions>
