@@ -40,9 +40,9 @@ LLM-judge с единогласием k≥3 → мутационный ауди�
 
 | Requirement | Coverage | Tests | Confidence | Evidence |
 |---|---|---|---|---|
-| **REQ-1: CRUD владельца** — создание/редактирование карточек, negative-кейсы формы | **100%** — 4/4 AC covered | `OwnerControllerTests`: `processCreationFormSuccess` (L119), `processCreationFormHasErrors` (L130), `processUpdateOwnerFormSuccess` (L255), `processUpdateOwnerFormUnchangedSuccess` (L267), `processUpdateOwnerFormHasErrors` (L274), `processUpdateOwnerFormWithIdMismatch` (L303) | **E2** — семантика с проверенными цитатами: все тесты `@WebMvcTest` на моках (`@MockitoBean OwnerRepository`), web-слой без тега | Happy-path: редирект 3xx на карточку (`redirect:/owners/{ownerId}`); mismatch ID: редирект на форму + flash-error (проверка `OwnerController.java:159-162`). Ограничение: сохранение в БД не ассертится (мок-репозиторий) |
+| **REQ-1: CRUD владельца** — создание/редактирование карточек, negative-кейсы формы | **100%** — 4/4 AC covered | `OwnerControllerTests`: `processCreationFormSuccess` (L119), `processCreationFormHasErrors` (L130), `processUpdateOwnerFormSuccess` (L255), `processUpdateOwnerFormUnchangedSuccess` (L267), `processUpdateOwnerFormHasErrors` (L274), `processUpdateOwnerFormWithIdMismatch` (L303) | **E2** — семантика с проверенными цитатами: все тесты `@WebMvcTest` на моках (`@MockitoBean OwnerRepository`), web-слой без тега | Happy-path: редирект 3xx на карточку (`redirect:/owners/{ownerId}`); mismatch ID: редирект на форму + flash-error (проверка `OwnerController.java:161-164`). Ограничение: сохранение в БД не ассертится (мок-репозиторий) |
 | **REQ-2: поиск владельца по фамилии** — точное/частичное совпадение, регистр, пробелы, пустой запрос | **100%** — 6/6 AC covered | `OwnerSearchRequirementsTests` (`@Tag("REQ-2")`): `shouldFindOwnersByLastNamePrefix` (L31), `shouldFindOwnersRegardlessOfLastNameCase` (L39); `ClinicServiceTests.shouldFindOwnersByLastName` (L90); `OwnerControllerTests`: `processFindFormIgnoresSurroundingWhitespace` (L204), `processFindFormNoOwnersFound` (L230), `processFindFormWithWhitespaceOnlyLastNameReturnsAllOwners` (L218) | **E3** — детерминированный сигнал: тег+ассерт; регистронезависимость подтверждена реальным SQL на H2 | `OwnerRepository.java:47` — `lower(o.lastName) LIKE lower(concat(:lastName,'%'))`; witness: «Dav»→`hasSize(2)`, «davis»→2×`isEqualTo("Davis")` (`OwnerSearchRequirementsTests.java:34,42-43`); web-кейсы: verify по `eq("Franklin")`/`eq("")`, поле `lastName` с кодом `notFound` |
-| **REQ-3: карточка владельца** — данные+питомцы+визиты, владелец без питомцев, несуществующий ID | **33%** — 1/3 AC covered, 2 Not covered | `OwnerControllerTests.showOwner` (L288); `ClinicServiceTests.shouldFindSingleOwnerWithPet` (L99). AC-3.2 и AC-3.3 — тестов нет | AC-3.1: **E2**; гэпы: **E0** | `showOwner`: pets `not(empty())` + visits `hasSize(greaterThan(0))` (L296-298). Гэп AC-3.3: `OwnerController.java:182-183` бросает `IllegalArgumentException("Owner not found...")`, но автотеста нет. Гэп AC-3.2: владелец без питомцев в сид-данных есть (owners id=7, `db/h2/data.sql:31`), теста нет; трассировка REQ-3 ссылается на несуществующий `OwnerRepositoryRequirementsTests` |
+| **REQ-3: карточка владельца** — данные+питомцы+визиты, владелец без питомцев, несуществующий ID | **33%** — 1/3 AC covered, 2 Not covered | `OwnerControllerTests.showOwner` (L288); `ClinicServiceTests.shouldFindSingleOwnerWithPet` (L99). AC-3.2 и AC-3.3 — тестов нет | AC-3.1: **E2**; гэпы: **E0** | `showOwner`: pets `not(empty())` + visits `hasSize(greaterThan(0))` (L296-298). Гэп AC-3.3: `OwnerController.java:182-183` бросает `IllegalArgumentException("Owner not found...")`, но автотеста нет. Гэп AC-3.2: теста нет; владельцев без питомцев в сид-данных нет (все 10 покрыты, `db/h2/data.sql:36-48`) — тесту нужна собственная подготовка данных; трассировка REQ-3 ссылается на несуществующий `OwnerRepositoryRequirementsTests` |
 | **REQ-4: добавление визита питомцу** — сохранение, дата в будущем, несуществующий petId | **100%** — 3/3 AC covered | `VisitControllerTests`: `processNewVisitFormSuccess` (L76), `processNewVisitFormHasErrorsWhenVisitDateIsNotInFuture` (L97); `OwnerVisitRequirementsTests` (`@Tag("REQ-4")`): `shouldRejectVisitForUnknownPetId` (L41) | **E3** — детерминированный сигнал: тег+ассерт (точный текст ошибки + пост-условие) | Happy: дата `now+1`, редирект `redirect:/owners/{ownerId}`; дата не в будущем → fieldError `date` (код ветки — `VisitController.java:100-102`); unknown petId=999 → `IllegalArgumentException("Invalid Pet identifier!")` + visits пусты (`OwnerVisitRequirementsTests.java:46-48`) |
 | **REQ-5: валидация формы владельца** — happy 10 цифр, пустые поля, некорректный телефон, лимиты длины | **100%** — 4/4 AC covered | `OwnerFormValidationRequirementsTests` (`@Tag("REQ-5")`): `shouldValidateFullyPopulatedOwner` (L48), `shouldRejectBlankMandatoryFields` (L55), `shouldRejectInvalidTelephone` (L62, параметризованный); `OwnerControllerTests`: `processCreationFormRejectsCityLongerThanColumn` (L141), `processCreationFormRejectsAddressLongerThanColumn` (L156); `ValidatorTests` (частично) | **E3** — детерминированный сигнал: тег+ассерт; корроборация web-слоем и `ValidatorTests` | Happy: `violations` пусты (L51); пустые поля: `containsExactlyInAnyOrder("firstName","lastName","address","city","telephone")` (L58-59); телефон: `@ValueSource` 4 невалидных значения → ровно 1 нарушение по `telephone` (L63, 70-71); длина: city 81 символ / address 256 → код ошибки `Size` |
 
@@ -76,7 +76,7 @@ LLM-judge с единогласием k≥3 → мутационный ауди�
 - **AC-1.4 (negative: mismatch ID отклоняется)** — Covered, E2.
   Тест: `OwnerControllerTests.java:303-320` — flashAttr owner с `id=2` при path id=1 →
   `redirectedUrl("/owners/1/edit")` + `flash().attributeExists("error")`.
-  Rationale: соответствует ветке `OwnerController.java:159-162`
+  Rationale: соответствует ветке `OwnerController.java:161-164`
   (`!Objects.equals(owner.getId(), ownerId)` → flash-error + redirect на форму).
 
 ### REQ-2: поиск по фамилии — 6/6 covered
@@ -119,9 +119,10 @@ LLM-judge с единогласием k≥3 → мутационный ауди�
   — `findById(1)` → Franklin, 1 питомец, тип `cat` (реальная БД).
   Rationale: web-отображение и загрузка агрегата подтверждены в двух слоях.
 - **AC-3.2 (владелец без питомцев открывается без ошибок)** — **Not covered, E0**.
-  Теста нет. Уточнение против трассировки REQ-3: владелец без питомцев в сид-данных
-  **есть** — owners id=7 Jeff Black (`db/h2/data.sql:31`; среди `INSERT INTO pets`
-  нет `owner_id=7`). Гэп — отсутствие автотеста, а не данных. Ссылка трассировки на
+  Теста нет. Формулировка трассировки REQ-3 («в данных отсутствует — гэп») верна:
+  в сид-данных **нет** владельца без питомцев — все 10 владельцев покрыты питомцами
+  (`db/h2/data.sql:36-48`, включая owner_id=7 с питомцем Lucky), поэтому тесту
+  потребуется собственная подготовка данных. Ссылка трассировки на
   `OwnerRepositoryRequirementsTests` битая: файла в репозитории нет.
 - **AC-3.3 (несуществующий ID → ошибка «Owner not found»)** — **Not covered, E0**.
   Теста нет. Поведение есть в коде: `OwnerController.java:182-183` —
@@ -183,8 +184,6 @@ LLM-judge с единогласием k≥3 → мутационный ауди�
 обнаруженные при сверке с ручными трассировками REQ-файлов:
 
 1. REQ-3 (AC-3.2): ссылка на `OwnerRepositoryRequirementsTests` — файл отсутствует.
-2. REQ-3 (AC-3.2): формулировка «владелец без питомцев в данных отсутствует» неверна —
-   такой владелец есть (owners id=7); отсутствует тест.
-3. REQ-2/REQ-4: witness-тесты `shouldReturnNoOwnersWhenNothingMatches` и
+2. REQ-2/REQ-4: witness-тесты `shouldReturnNoOwnersWhenNothingMatches` и
    `shouldAddVisitToOwnedPet` не включены в трассировки, хотя покрывают AC-2.5/AC-4.1
    на смежном уровне.
