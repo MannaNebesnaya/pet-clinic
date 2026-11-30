@@ -17,6 +17,7 @@
 | Путь | Назначение |
 |---|---|
 | `docs/requirements/` | сценарии REQ-1..REQ-5 (user story + AC) |
+| `docs/coverage/` | анализ покрытия: [coverage-report.md](docs/coverage/coverage-report.md) + [demo-summary.md](docs/coverage/demo-summary.md) |
 | `src/main/java/.../owner/` | домен: владельцы, питомцы, визиты |
 | `src/checkstyle/checkstyle.xml` | Java-ruleset (correctness-чеки) |
 
@@ -30,11 +31,3 @@
 
 Интеграционные тесты MySql/Postgres требуют запущенного Docker (Testcontainers).
 
-## CI
-
-GitHub Actions (`.github/workflows/ci.yml`), срабатывает на push в `main` и на PR:
-
-- **Checkstyle & format** — `mvnw validate`: форматирование Spring, nohttp, checkstyle;
-- **Tests** — `mvnw test`: полная батарея тестов.
-
-Ветка сливается в `main` только при зелёных чеках.
