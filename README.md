@@ -1,6 +1,6 @@
-# pet-clinic
+# semantic-coverage-demo
 
-Демо-репозиторий для тестового задания «semantic coverage» — системы сопоставления
+Демо-репозиторий для тестового задания в Reksoft — «semantic coverage», системы сопоставления
 бизнес-требований и автотестов (карта «требование → тесты», coverage score, evidence).
 
 Основа — [spring-petclinic](https://github.com/spring-projects/spring-petclinic)
